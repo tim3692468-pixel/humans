@@ -12,6 +12,7 @@ import { loadGLB, setupImported, exportGLB, GLB_SIZES } from './io/glb.js';
 import { buildMHBody } from './body/mhbody.js';
 import { loadClips } from './anim/mocap.js';
 import { EXPRESSIONS } from './face/arkit.js';
+import { POSES } from './anim/poses.js';
 import { FaceCapture, FaceTrack } from './face/capture.js';
 import { Shot } from './factory/shot.js';
 import { MOTION_GROUPS, WALK_STYLES, MOTION_LABEL } from './anim/motions.js';
@@ -224,6 +225,24 @@ fWorld.add(strip, 'level', 0, 4, 1).name('strip').onChange((v) => {
   selected.dressUp({ ...STRIPS[v], topColor: '#d9c9b0', bottomColor: '#8c2f3f' });
   for (const c of selected.cloths) c.reset();
 });
+
+const CAM = {
+  full: [0.35, 1.12, 3.0, 0, 1.0, 0],
+  bust: [0.3, 1.42, 1.15, 0, 1.38, 0],
+  face: [0.12, 1.62, 0.55, 0, 1.6, 0],
+  legs: [0.3, 0.9, 1.5, 0, 0.78, 0],
+  back: [-0.45, 1.25, -2.6, 0, 1.05, 0],
+};
+const camUI = { focus: 'full' };
+fWorld.add(camUI, 'focus', Object.keys(CAM)).name('camera').onChange((k) => {
+  const c = CAM[k]; camera.position.set(c[0], c[1], c[2]); controls.target.set(c[3], c[4], c[5]); controls.update();
+});
+const poseUI = { pose: 'hands on hips' };
+fWorld.add(poseUI, 'pose', ['release', ...Object.keys(POSES)]).name('pose').onChange((k) => {
+  if (!selected) return;
+  if (k === 'release') { selected.setPose(null); return; }
+  selected.path = { type: 'still' }; selected.setState('idle'); selected.setPose(k, 0.6);
+});
 fWorld.add(settings, 'layout', ['stroll', 'lineup']).onChange(relayout);
 fWorld.add(settings, 'anim', ['mocap', 'procedural']).name('animation').onChange((v) => chars.forEach((c) => c.setMocap(null, v === 'mocap')));
 fWorld.add(settings, 'body', ['realistic', 'procedural']).name('body (new builds)');
@@ -236,7 +255,7 @@ fWorld.add(settings, 'colliders').name('show colliders');
 fWorld.add(settings, 'skeleton').name('show skeleton').onChange(updateHelpers);
 fWorld.add({ imp: () => fileInput.click() }, 'imp').name('⬆ Import rigged GLB');
 fWorld.add({ clr: () => [...pw.balls].forEach((b) => pw.removeBall(b)) }, 'clr').name('clear balls');
-fAct.open(); fBody.close(); fOut.close();
+fAct.open(); fBody.close(); fOut.close(); fFace.close();
 
 function userFromEdit() {
   const { age, sex, height, fat, muscle, breast, hips, shoulders, belly, skin, hair, hairColor } = edit;
@@ -382,13 +401,14 @@ pw.onStep.push((h) => { for (const ch of chars) ch.stepPhysics(h, pw.clothWorld)
   if (q.get('cloth') !== 'pbd') drapeWorld = await DrapeWorld.create(pw);
   if (drapeWorld) drapeWorld.wind.set(settings.wind, 0, settings.wind * 0.35);
   // one nude figure, standing, facing the camera
-  const user = { age: 27, sex: 0, height: 1.68, fat: 0.38, muscle: 0.42, breast: 0.72, hips: 0.6, shoulders: 0.42, belly: 0.22, skin: 0.5, hair: 'long', hairColor: '#241610' };
+  const user = { age: 26, sex: 0, height: 1.66, fat: 0.45, muscle: 0.34, breast: 1.0, hips: 0.86, shoulders: 0.36, belly: 0.14, skin: 0.5, hair: 'long', hairColor: '#241610' };
   const ch = await spawn('female', user, { top: 'none', bottom: 'none', shoes: 'barefoot', noBra: true, noBriefs: true }, 0);
   chars.push(ch);
   ch.path = { type: 'still' }; ch.placeAt(0, 0, 0); ch.setState('idle');
   ch.obstacles = pw.clothWorld.boxes; ch.others = chars;
   for (let i = 0; i < 90; i++) { for (const c of chars) c.update(1 / 60); pw.step(1 / 60); }
   select(chars[0]);
+  ch.setPose('hands on hips', 1);
   camera.position.set(0.35, 1.12, 3.0); controls.target.set(0, 1.0, 0); camera.fov = 38; camera.updateProjectionMatrix(); controls.minDistance = 0.6; controls.maxDistance = 8;
   // solver cloth starts from the pose after the settle loop (attached earlier, its pins and the
   // body colliders would jump the whole distance walked in its first step)
