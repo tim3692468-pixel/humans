@@ -17,11 +17,13 @@ export function createScene(container) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xc9d3dc);
-  scene.fog = new THREE.Fog(0xc9d3dc, 18, 60);
+  scene.background = new THREE.Color(0x2e201b);
+  scene.fog = new THREE.Fog(0x2e201b, 10, 34);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.3;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), new THREE.MeshStandardMaterial({ color: 0x3a2822, roughness: 1 }));
+  wall.position.set(0, 6, -3.4); wall.receiveShadow = true; scene.add(wall);
 
   const camera = new THREE.PerspectiveCamera(35, container.clientWidth / container.clientHeight, 0.05, 200);
   camera.position.set(0, 1.4, 5.5);
