@@ -211,6 +211,19 @@ fFace.add({ stop: () => { capture.stop(); setStatus('face capture stopped'); } }
 fFace.add({ play: () => { const f = fc() || noFace(); if (f && lastTrack) { f.track = new FaceTrack(lastTrack); setStatus('playing recorded face track'); } } }, 'play').name('▶ Play recording on selected');
 fFace.add({ save: () => { if (!lastTrack) return; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(lastTrack)], { type: 'application/json' })); a.download = 'face-track.json'; a.click(); } }, 'save').name('⬇ Save recording (JSON)');
 
+const strip = { level: 4 };
+const STRIPS = [
+  { top: 'tee', bottom: 'skirt', shoes: 'sneakers', skirtLength: 0.55 },
+  { top: 'crop', bottom: 'skirt', shoes: 'sneakers', skirtLength: 0.35 },
+  { top: 'none', bottom: 'none', shoes: 'barefoot' },
+  { top: 'none', bottom: 'none', shoes: 'barefoot', noBra: true },
+  { top: 'none', bottom: 'none', shoes: 'barefoot', noBra: true, noBriefs: true },
+];
+fWorld.add(strip, 'level', 0, 4, 1).name('strip').onChange((v) => {
+  if (!selected) return;
+  selected.dressUp({ ...STRIPS[v], topColor: '#d9c9b0', bottomColor: '#8c2f3f' });
+  for (const c of selected.cloths) c.reset();
+});
 fWorld.add(settings, 'layout', ['stroll', 'lineup']).onChange(relayout);
 fWorld.add(settings, 'anim', ['mocap', 'procedural']).name('animation').onChange((v) => chars.forEach((c) => c.setMocap(null, v === 'mocap')));
 fWorld.add(settings, 'body', ['realistic', 'procedural']).name('body (new builds)');
