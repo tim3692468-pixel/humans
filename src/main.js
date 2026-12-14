@@ -368,26 +368,15 @@ pw.onStep.push((h) => { for (const ch of chars) ch.stepPhysics(h, pw.clothWorld)
 (async () => {
   if (q.get('cloth') !== 'pbd') drapeWorld = await DrapeWorld.create(pw);
   if (drapeWorld) drapeWorld.wind.set(settings.wind, 0, settings.wind * 0.35);
-  // first view: a small cast in MakeHuman clothes, each doing something different
-  // (public/scenes/welcome.json, a shot file); ?who=male,female,... gives the plain preset line-up
-  let welcome = null;
-  if (!q.get('who')) {
-    await null; // `shot` is created below, after this function starts
-    try { welcome = await (await fetch(import.meta.env.BASE_URL + 'scenes/welcome.json')).json(); await shot.apply(welcome, { onStatus: setStatus }); }
-    catch (e) { console.warn('welcome scene:', e.message); welcome = null; }
-  }
-  if (!welcome) {
-    const names = (q.get('who') || 'male,female,boy,girl').split(',');
-    const built = await Promise.all(names.map((n, i) => spawn(n, {}, null, i)));
-    chars.push(...built);
-    relayout();
-  }
-  // let cloth settle before showing
-  for (let i = 0; i < 90; i++) { for (const ch of chars) ch.update(1 / 60); pw.step(1 / 60); }
+  // one nude figure, standing, facing the camera
+  const user = { age: 27, sex: 0, height: 1.68, fat: 0.38, muscle: 0.42, breast: 0.72, hips: 0.6, shoulders: 0.42, belly: 0.22, skin: 0.5, hair: 'long', hairColor: '#241610' };
+  const ch = await spawn('female', user, { top: 'none', bottom: 'none', shoes: 'barefoot', noBra: true, noBriefs: true }, 0);
+  chars.push(ch);
+  ch.path = { type: 'still' }; ch.placeAt(0, 0, 0); ch.setState('idle');
+  ch.obstacles = pw.clothWorld.boxes; ch.others = chars;
+  for (let i = 0; i < 90; i++) { for (const c of chars) c.update(1 / 60); pw.step(1 / 60); }
   select(chars[0]);
-  if (welcome) { const v = welcome.camera.view; camera.position.set(...v.pos); controls.target.set(...v.target); camera.fov = v.fov; camera.updateProjectionMatrix(); }
-  else { camera.position.set(0, 2.4, 8.5); controls.target.set(0, 0.9, 0); }
-  if (q.get('cam') === 'close') { camera.position.set(1.6, 1.5, 3.4); controls.target.set(0, 1.0, 0); }
+  camera.position.set(0.55, 1.15, 2.6); controls.target.set(0, 1.02, 0); camera.fov = 42; camera.updateProjectionMatrix();
   // solver cloth starts from the pose after the settle loop (attached earlier, its pins and the
   // body colliders would jump the whole distance walked in its first step)
   if (drapeWorld) { for (const ch of chars) for (const c of ch.cloths) if (c.ready) c.reset(); drapeWorld.placed(); }
