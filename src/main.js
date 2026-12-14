@@ -389,7 +389,7 @@ pw.onStep.push((h) => { for (const ch of chars) ch.stepPhysics(h, pw.clothWorld)
   ch.obstacles = pw.clothWorld.boxes; ch.others = chars;
   for (let i = 0; i < 90; i++) { for (const c of chars) c.update(1 / 60); pw.step(1 / 60); }
   select(chars[0]);
-  camera.position.set(0.55, 1.15, 2.6); controls.target.set(0, 1.02, 0); camera.fov = 42; camera.updateProjectionMatrix();
+  camera.position.set(0.35, 1.12, 3.0); controls.target.set(0, 1.0, 0); camera.fov = 38; camera.updateProjectionMatrix(); controls.minDistance = 0.6; controls.maxDistance = 8;
   // solver cloth starts from the pose after the settle loop (attached earlier, its pins and the
   // body colliders would jump the whole distance walked in its first step)
   if (drapeWorld) { for (const ch of chars) for (const c of ch.cloths) if (c.ready) c.reset(); drapeWorld.placed(); }
