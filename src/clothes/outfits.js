@@ -45,8 +45,8 @@ export function applyOutfit(ch, outfit, user) {
   const topT = TOPS[o.top], botT = BOTTOMS[o.bottom];
   const worn = ch.body.isMH ? mhWorn(ch.body, o.wear) : { legs: false, chest: false, skirt: false };
   const under = worn.skirt ? '#2e2a2a' : '#ece6dc'; // under a MakeHuman skirt or dress: dark, not white
-  if ((!botT || botT === 'skirt' || botT === 'dress') && (!worn.legs || worn.skirt)) add('briefs', { color: under });
-  if (!topT && botT !== 'dress' && fem && !worn.chest) add('bra', { color: under });
+  if (!o.noBriefs && (!botT || botT === 'skirt' || botT === 'dress') && (!worn.legs || worn.skirt)) add('briefs', { color: under });
+  if (!o.noBra && !topT && botT !== 'dress' && fem && !worn.chest) add('bra', { color: under });
   if (topT) add(topT, { color: o.topColor, stripe: o.stripe ? { color: o.stripeColor || '#f2f0ea', freq: 18 } : null });
   if (botT === 'skirt') {
     add('waistband', { color: o.bottomColor });
