@@ -11,7 +11,7 @@ export function createScene(container) {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -31,25 +31,28 @@ export function createScene(container) {
   controls.target.set(0, 0.9, 0);
   controls.enableDamping = true;
 
-  const hemi = new THREE.HemisphereLight(0xdfe8f5, 0x6b5a48, 0.7);
+  const hemi = new THREE.HemisphereLight(0xffd8b2, 0x2a1a12, 0.4);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1de, 2.6);
-  sun.position.set(4, 7, 5);
+  const sun = new THREE.DirectionalLight(0xffb877, 2.4);
+  sun.position.set(3.2, 5.2, 3.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -8; sc.right = 8; sc.top = 8; sc.bottom = -8; sc.near = 0.5; sc.far = 30;
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
-  const rim = new THREE.DirectionalLight(0xbfd4ff, 0.9);
-  rim.position.set(-5, 4, -6);
+  const rim = new THREE.DirectionalLight(0x9fc4ff, 1.3);
+  rim.position.set(-4.5, 3.5, -5);
   scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffd9b8, 0.45);
+  fill.position.set(-0.6, 1.6, 4);
+  scene.add(fill);
 
   // ground with subtle tile texture
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
-  g.fillStyle = '#a7a196'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#5a4136'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${_rnd() < 0.5 ? 0 : 255},${_rnd() < 0.5 ? 0 : 255},0,0.02)`; g.fillRect(_rnd() * 512, _rnd() * 512, 2, 2); }
-  g.strokeStyle = 'rgba(60,50,40,0.25)'; g.lineWidth = 3;
+  g.strokeStyle = 'rgba(20,12,8,0.4)'; g.lineWidth = 3;
   for (let i = 0; i <= 512; i += 128) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(30, 30);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
